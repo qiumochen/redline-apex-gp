@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Redline Apex GP</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <canvas id="game-canvas" aria-label="Redline Apex GP race view"></canvas>
+
+    <section id="title-screen" class="overlay hidden">
+      <div class="title-card">
+        <h1 class="logo"><span>REDLINE</span> APEX GP</h1>
+        <p class="tagline">Top-down Grand Prix · 3 original circuits · 4 cars · 5 rivals · 3 laps</p>
+        <h2>Choose a circuit</h2>
+        <div id="track-list" class="card-row"></div>
+        <h2>Choose a car</h2>
+        <div id="car-list" class="card-row"></div>
+        <div class="start-row">
+          <button id="start-race" class="btn primary">START RACE ▶</button>
+          <p class="controls">
+            <kbd>W</kbd><kbd>↑</kbd> gas · <kbd>S</kbd><kbd>↓</kbd> brake · <kbd>A</kbd><kbd>D</kbd> steer ·
+            <kbd>Space</kbd> drift · <kbd>R</kbd> restart · <kbd>M</kbd> mute · <kbd>Esc</kbd> pause<br />
+            Mouse: hold left button for gas, right button to brake, aim to steer.
+            Brake before the 150 / 100 / 50 boards, hit the apex, drift to charge a boost.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pause-screen" class="overlay hidden">
+      <div class="pause-card">
+        <h1>PAUSED</h1>
+        <button id="btn-resume" class="btn primary">Resume</button>
+        <button id="btn-quit" class="btn">Quit to menu</button>
+      </div>
+    </section>
+
+    <section id="results-screen" class="overlay hidden">
+      <div class="results-card">
+        <p id="result-kicker" class="kicker">CHEQUERED FLAG</p>
+        <h1 id="result-title">1ST PLACE</h1>
+        <div id="result-stats" class="result-stats"></div>
+        <div id="result-laps" class="result-laps"></div>
+        <table id="result-table" class="result-table"></table>
+        <div class="actions">
+          <button id="btn-retry" class="btn">↻ Race Again</button>
+          <button id="btn-next" class="btn primary">Next Track ▶</button>
+          <button id="btn-menu" class="btn ghost">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="src/game.js"></script>
+  </body>
+</html>

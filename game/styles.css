@@ -1,0 +1,390 @@
+/* Redline Apex GP — page shell, title screen, pause and results overlays. */
+
+:root {
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --glass: rgba(9, 13, 26, 0.72);
+  --edge: rgba(255, 255, 255, 0.14);
+  --red: #ef4444;
+  --gold: #facc15;
+  --font: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", "Segoe UI", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #05070d;
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  cursor: crosshair;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.overlay > * {
+  pointer-events: auto;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#title-screen {
+  background: radial-gradient(ellipse at center, rgba(5, 7, 13, 0.25), rgba(5, 7, 13, 0.75));
+}
+
+.title-card,
+.pause-card,
+.results-card {
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.title-card {
+  width: min(1060px, 94vw);
+  max-height: 94vh;
+  overflow: auto;
+  padding: 22px 30px 20px;
+}
+
+.logo {
+  margin: 0;
+  font-size: 52px;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+.logo span {
+  color: var(--red);
+}
+
+.tagline {
+  margin: 6px 0 4px;
+  color: var(--muted);
+  font-size: 17px;
+  letter-spacing: 0.5px;
+}
+
+.title-card h2 {
+  margin: 10px 0 6px;
+  font-size: 15px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.card-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  text-align: left;
+  color: var(--ink);
+  font-family: var(--font);
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.card.selected {
+  border-color: var(--red);
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.card canvas {
+  width: 100%;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.card b {
+  font-size: 19px;
+  font-style: italic;
+}
+
+.card small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.stats {
+  display: grid;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.stat i {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--red) calc(var(--v) * 100%), rgba(255, 255, 255, 0.12) 0);
+}
+
+.start-row {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 16px;
+}
+
+.controls {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 5px;
+  margin: 0 1px;
+  border: 1px solid var(--edge);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.btn {
+  padding: 12px 22px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.btn.primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  box-shadow: 0 8px 22px rgba(239, 68, 68, 0.4);
+}
+
+.btn.primary:hover {
+  filter: brightness(1.1);
+}
+
+.btn.ghost {
+  background: transparent;
+}
+
+#start-race {
+  font-size: 24px;
+  padding: 16px 30px;
+}
+
+.pause-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 30px 46px;
+  text-align: center;
+}
+
+.pause-card h1 {
+  margin: 0 0 8px;
+  font-style: italic;
+  font-size: 44px;
+}
+
+#results-screen {
+  justify-content: flex-end;
+  padding-right: 3.2vw;
+}
+
+.results-card {
+  width: min(470px, 40vw);
+  padding: 20px 24px 18px;
+  background: rgba(9, 13, 26, 0.7);
+}
+
+.kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+#result-title {
+  margin: 2px 0 10px;
+  font-size: 60px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+}
+
+#result-title[data-place="1"] {
+  color: var(--gold);
+  text-shadow: 0 0 24px rgba(250, 204, 21, 0.45);
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.result-stats div,
+.result-laps div {
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.result-stats span,
+.result-laps span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.result-stats b {
+  font-size: 17px;
+  font-style: italic;
+}
+
+.result-stats em {
+  display: block;
+  color: #c084fc;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.result-laps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.result-laps b {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 15px;
+}
+
+.result-laps .best b {
+  color: #c084fc;
+}
+
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+.result-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.result-table td:first-child {
+  width: 26px;
+  font-weight: 900;
+  font-style: italic;
+  text-align: center;
+}
+
+.result-table td:nth-child(3) {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.result-table td:last-child {
+  text-align: right;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+.result-table i {
+  display: inline-block;
+  width: 5px;
+  height: 14px;
+  margin-right: 7px;
+  vertical-align: -2px;
+  border-radius: 2px;
+}
+
+.result-table tr.me td {
+  background: rgba(239, 68, 68, 0.22);
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions .btn {
+  flex: 1;
+  padding: 11px 10px;
+  font-size: 16px;
+}
