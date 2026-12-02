@@ -11,8 +11,8 @@ import { createRng } from './random.js';
 const SHOTS = {
   /** Lap 2 at Solara Coast: drifting through the last corner, pack close, finish gantry ahead. */
   cover: { track: 'solara', car: 'kestrel', zoom: 0.8, lap: 2, corner: 'last', drift: true, at: 6 },
-  /** The launch: lights just went green, six cars leave the grid. */
-  start: { track: 'solara', car: 'kestrel', zoom: 0.92, launch: 0.42 },
+  /** The launch at Aether Alpine Pass: lights just went green, six cars leave the snowy grid. */
+  start: { track: 'aether', car: 'kestrel', zoom: 0.92, launch: 0.42 },
   /** Kurogane Night Ring, lap 1, first corner: late-braking flick into the pack past the boards. */
   drift: { track: 'kurogane', car: 'helios', zoom: 0.7, lap: 1, corner: 'first', drift: true, lateBrake: 1.25, flickAhead: 0.5, at: -12 },
   /** Winning at Solara Coast with the drift-boost technique; the camera holds on the gantry. */

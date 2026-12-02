@@ -217,32 +217,48 @@ export function stepRace(race, playerInput) {
   if (!race.attract && player.finished && race.phase === 'racing') race.phase = 'finished';
 }
 
-/** Results rows: place, driver, car, total time or gap, best lap. */
-export function raceResults(race) {
+/** Average race pace so far (units/s), a stable yardstick for converting distance to time. */
+function referencePace(race) {
   const leader = race.order[0];
-  let lastGap = 0;
-  return race.order.map((car) => {
+  const elapsed = (leader.finished ? leader.finishTime : race.time - race.goTime) || 0;
+  const covered = leader.progress + race.track.spacing;
+  return elapsed > 1 && covered > 0 ? Math.max(300, covered / elapsed) : 500;
+}
+
+/**
+ * Seconds each car is behind the leader, in running order: real finish-time gaps between
+ * finished cars, distance at the race's average pace otherwise, never smaller than the gap of
+ * the car ahead. The leader's entry is 0.
+ */
+export function gapsToLeader(race) {
+  const order = race.order;
+  const leader = order[0];
+  const pace = referencePace(race);
+  let previous = 0;
+  return order.map((car, i) => {
+    if (i === 0) return 0;
     let gap;
-    if (car === leader) gap = car.finished ? car.finishTime : null;
-    else if (car.finished && leader.finished) gap = car.finishTime - leader.finishTime;
-    else {
-      const behind = leader.progress - car.progress;
-      gap = behind / Math.max(380, Math.hypot(car.vx, car.vy));
-    }
-    // Estimated gaps for cars still running never undercut the car ahead.
-    if (gap != null) gap = Math.max(gap, lastGap + 0.001);
-    if (gap != null) lastGap = gap;
-    return {
-      place: car.place,
-      name: car.name,
-      tag: car.tag,
-      car: car.model.name,
-      color: car.livery.body,
-      isPlayer: car.isPlayer,
-      finished: car.finished,
-      total: car === leader ? car.finishTime : null,
-      gap: car === leader ? null : clamp(gap, 0, 999),
-      bestLap: car.bestLap,
-    };
+    if (car.finished && leader.finished) gap = car.finishTime - leader.finishTime;
+    else gap = (leader.progress - car.progress) / pace;
+    gap = Math.max(gap, previous + 0.001);
+    previous = gap;
+    return gap;
   });
+}
+
+/** Results rows: place, driver, car, total time (winner) or gap to the winner, best lap. */
+export function raceResults(race) {
+  const gaps = gapsToLeader(race);
+  return race.order.map((car, i) => ({
+    place: car.place,
+    name: car.name,
+    tag: car.tag,
+    car: car.model.name,
+    color: car.livery.body,
+    isPlayer: car.isPlayer,
+    finished: car.finished,
+    total: i === 0 ? car.finishTime : null,
+    gap: i === 0 ? null : clamp(gaps[i], 0, 999),
+    bestLap: car.bestLap,
+  }));
 }

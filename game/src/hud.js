@@ -3,7 +3,7 @@
 // with gear, revs and drift-boost meter, top-centre start lights and short race messages.
 
 import { formatRaceTime } from './mathx.js';
-import { LIGHT_COUNT } from './race.js';
+import { gapsToLeader, LIGHT_COUNT } from './race.js';
 import { KMH_PER_UNIT } from './tracks.js';
 
 const FONT = '"Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", "Segoe UI", Arial, sans-serif';
@@ -117,10 +117,10 @@ export class Hud {
   drawTimingTower(ctx, race) {
     const x = 18;
     let y = 156;
-    const leader = race.order[0];
+    const gaps = gapsToLeader(race);
     panel(ctx, x, y, 176, race.order.length * 25 + 10, 10, 0.5);
     y += 5;
-    for (const car of race.order) {
+    for (const [i, car] of race.order.entries()) {
       const me = car.isPlayer;
       if (me) {
         ctx.fillStyle = 'rgba(239,68,68,0.85)';
@@ -130,13 +130,7 @@ export class Hud {
       ctx.fillStyle = car.livery.body;
       ctx.fillRect(x + 28, y + 5, 4, 15);
       text(ctx, car.tag, x + 40, y + 18, 15, '#ffffff', 'left', 800, false);
-      let gap = '';
-      if (car === leader) gap = 'LEADER';
-      else {
-        const metres = (leader.progress - car.progress) / 10;
-        const secs = metres / Math.max(30, Math.hypot(car.vx, car.vy) / 10);
-        gap = `+${Math.min(99.9, secs).toFixed(1)}`;
-      }
+      const gap = i === 0 ? 'LEADER' : `+${Math.min(99.9, gaps[i]).toFixed(1)}`;
       text(ctx, gap, x + 166, y + 18, 13, me ? '#fff' : '#94a3b8', 'right', 700, false, MONO);
       y += 25;
     }
@@ -238,10 +232,11 @@ export class Hud {
     text(ctx, 'KM/H', cx, cy + 74, 14, '#94a3b8', 'center', 800);
     // gear
     ctx.beginPath();
-    ctx.roundRect(cx + 24, cy - 46, 34, 34, 7);
+    // Centred above the hub, clear of every scale label (80 / 160 / 240 sit on the ring).
+    ctx.roundRect(cx - 17, cy - 50, 34, 34, 7);
     ctx.fillStyle = car.shiftFlash > 0 ? '#f97316' : 'rgba(255,255,255,0.12)';
     ctx.fill();
-    text(ctx, car.forwardSpeed < -5 ? 'R' : String(car.gear), cx + 41, cy - 20, 24, '#ffffff', 'center', 900);
+    text(ctx, car.forwardSpeed < -5 ? 'R' : String(car.gear), cx, cy - 24, 24, '#ffffff', 'center', 900);
     // drift boost meter
     const charge = car.boostTime > 0 ? Math.min(1, car.boostTime / 1.5) : car.driftCharge;
     const bx = cx - r - 4;
