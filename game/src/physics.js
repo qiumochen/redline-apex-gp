@@ -58,6 +58,9 @@ export function stepCarPhysics(car, ctl, track, dt, events, time) {
     grip *= spec.curbGrip;
     drag += (1 - spec.curbGrip) * 1.2;
   }
+  // Tow from the car ahead: a little more top speed and pull (see race.js updateSlipstream).
+  const draft = car.draft ?? 0;
+  if (draft > 0) topSpeed *= 1 + 0.045 * draft;
   if (car.boostTime > 0) {
     topSpeed *= 1.1;
     car.boostTime = Math.max(0, car.boostTime - dt);
@@ -81,6 +84,7 @@ export function stepCarPhysics(car, ctl, track, dt, events, time) {
     const ratio = clamp(forward / topSpeed, 0, 1.3);
     let push = spec.accel * ctl.throttle * Math.max(0, 1.08 - ratio * ratio) * (1 + 0.55 * (1 - ratio));
     if (car.boostTime > 0) push += spec.accel * 0.75;
+    push += spec.accel * 0.4 * draft;
     forward += push * dt;
   } else if (car.boostTime > 0) {
     forward += spec.accel * 0.5 * dt;
@@ -153,7 +157,7 @@ export function stepCarPhysics(car, ctl, track, dt, events, time) {
   updateGearbox(car, forward, events);
   car.shiftFlash = Math.max(0, car.shiftFlash - dt);
 
-  if (car.onCurb && speed > 180) events.push({ type: 'curb', car, x: car.x, y: car.y, speed, sliding: car.drifting || Math.abs(lateral) > 90 });
+  if (car.onCurb && speed > 180) events.push({ type: 'curb', car, x: car.x, y: car.y, speed, sliding: car.drifting || Math.abs(lateral) > 60 });
   if (Math.abs(lateral) > 70 || (ctl.brake > 0.6 && forward > 260) || (car.drifting && speed > 150)) {
     const lockup = ctl.brake > 0.85 && forward > 330 ? 0.3 : 0;
     events.push({ type: 'skid', car, intensity: clamp(Math.abs(lateral) / 260 + (car.drifting ? 0.45 : 0.2) + lockup, 0, 1) });

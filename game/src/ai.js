@@ -17,6 +17,7 @@ export function attachAiDriver(car, rng, style = {}) {
     lateBrake: style.lateBrake ?? 1,
     forcedDrift: style.forcedDrift ?? false,
     flickAhead: style.flickAhead ?? 0.25,
+    flick: style.flick ?? false,
     catchUp: style.catchUp ?? true,
     handbrakeHold: 0,
     stuckTime: 0,
@@ -110,10 +111,16 @@ export function computeAiControls(car, track, cars, ctl, time, pace = 1) {
   // Drift specialists flick the handbrake when arriving hot into a slow corner.
   const cornerSpeed = track.speedProfile.speed[(index + Math.round((v * ai.flickAhead) / track.spacing)) % n];
   const wantsDrift = (ai.drift || ai.forcedDrift) && v > 280 && v > cornerSpeed * 1.05 && cornerSpeed < 430 && Math.abs(err) > (ai.forcedDrift ? 0.07 : 0.12);
-  if (wantsDrift && ai.handbrakeHold <= 0) ai.handbrakeHold = ai.forcedDrift ? 0.4 : 0.16;
+  // A "flick" driver (showcase scenes only) commits to the slide while still braking for the corner.
+  const flickIn = ai.flick && v > 300 && v > cornerSpeed * 1.05 && cornerSpeed < 430;
+  if ((wantsDrift || flickIn) && ai.handbrakeHold <= 0) ai.handbrakeHold = ai.forcedDrift ? 0.4 : 0.16;
   ai.handbrakeHold = Math.max(0, ai.handbrakeHold - PHYSICS_DT);
   ctl.handbrake = ai.handbrakeHold > 0;
   if (ctl.handbrake) ctl.brake = Math.min(ctl.brake, 0.3);
+  if (ctl.handbrake && ai.flick) {
+    const turn = Math.sign(track.curvature[(index + Math.round((v * ai.flickAhead) / track.spacing)) % n]);
+    ctl.steer = clamp(ctl.steer + turn * 0.5, -1, 1);
+  }
 }
 
 /** Catch-up pacing: cars behind the player push a little harder, cars far ahead ease off. */

@@ -743,7 +743,7 @@ function drawNeon(ctx, camera, p) {
 }
 
 /** Braking distance board: post plus a face-on number board. */
-function drawBoard(ctx, camera, p) {
+function drawBoard(ctx, camera, p, night) {
   const a = projected(camera, p.x, p.y, 0);
   const b = projected(camera, p.x, p.y, p.h);
   ctx.strokeStyle = '#374151';
@@ -755,6 +755,17 @@ function drawBoard(ctx, camera, p) {
   const k = camera.scale * (1 + p.h * 0.0017);
   const w = 76 * k;
   const h = 50 * k;
+  if (night) {
+    // Back-lit at night so the countdown to the corner still reads.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(b[0], b[1], 0, b[0], b[1], w * 1.1);
+    g.addColorStop(0, 'rgba(255,255,255,0.5)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(b[0] - w * 1.1, b[1] - w * 1.1, w * 2.2, w * 2.2);
+    ctx.restore();
+  }
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(b[0] - w / 2, b[1] - h / 2, w, h);
   ctx.fillStyle = '#dc2626';
@@ -969,6 +980,7 @@ export function drawProps(ctx, camera, visible, race, theme, time) {
   for (const { p } of keyed) {
     if (p.kind === 'gantry' || p.kind === 'bridge') drawSpan(ctx, camera, p, race, theme);
     else if (p.kind === 'chevron') drawChevron(ctx, camera, p, theme.night, time);
+    else if (p.kind === 'board') drawBoard(ctx, camera, p, theme.night);
     else DRAW_PROP[p.kind]?.(ctx, camera, p);
   }
 }

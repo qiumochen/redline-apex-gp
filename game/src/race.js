@@ -167,6 +167,38 @@ function trackWrongWay(race, dt) {
   else car.wrongWay = 0;
 }
 
+/**
+ * Slipstream: a car running above 130 km/h within ~22 m behind another and roughly in line
+ * with it gets `draft` (0..1), which physics turns into a small tow; `draftFrom` is the car
+ * it is tucked behind (the renderer draws the air streaks between them).
+ */
+export function updateSlipstream(race) {
+  for (const car of race.cars) {
+    car.draft = 0;
+    car.draftFrom = null;
+    const speed = Math.hypot(car.vx, car.vy);
+    if (speed < SLIPSTREAM_MIN_SPEED) continue;
+    const fx = Math.cos(car.angle);
+    const fy = Math.sin(car.angle);
+    for (const other of race.cars) {
+      if (other === car) continue;
+      const dx = other.x - car.x;
+      const dy = other.y - car.y;
+      const ahead = dx * fx + dy * fy;
+      const side = Math.abs(-dx * fy + dy * fx);
+      if (ahead < 50 || ahead > SLIPSTREAM_RANGE || side > 34) continue;
+      const strength = (1 - (ahead - 50) / (SLIPSTREAM_RANGE - 50)) * (1 - side / 34);
+      if (strength > car.draft) {
+        car.draft = strength;
+        car.draftFrom = other;
+      }
+    }
+  }
+}
+
+const SLIPSTREAM_MIN_SPEED = 361;
+const SLIPSTREAM_RANGE = 220;
+
 /** One fixed physics step for the whole field. */
 export function stepRace(race, playerInput) {
   const dt = PHYSICS_STEP;
@@ -182,6 +214,7 @@ export function stepRace(race, playerInput) {
     return;
   }
   const player = race.player;
+  updateSlipstream(race);
   for (const car of race.cars) {
     const ctl = car.controls;
     const sinceGo = race.time - race.goTime;

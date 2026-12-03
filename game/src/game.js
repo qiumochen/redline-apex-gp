@@ -146,7 +146,7 @@ class RacingApp {
       for (const e of events) {
         if (e.type === 'scrape' && e.car === player) this.camera.addShake(Math.min(0.45, e.impact / 700 + 0.01));
         else if (e.type === 'contact' && (e.a === player || e.b === player)) this.camera.addShake(Math.min(0.4, e.impact / 500));
-        else if (e.type === 'curb' && e.car === player) this.camera.addShake(0.006);
+        else if (e.type === 'curb' && e.car === player) this.camera.addShake(e.sliding ? 0.02 : 0.006);
       }
     }
     events.length = 0;

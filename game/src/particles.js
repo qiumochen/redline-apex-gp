@@ -96,11 +96,11 @@ export class ParticleSystem {
         if (e.impact > 25) this.emitSparks(e.x, e.y, e.nx, e.ny, Math.min(10, 2 + Math.floor(e.impact / 30)), 300);
       } else if (e.type === 'curb') {
         // A sliding car bottoming out on the kerb throws golden sparks.
-        if (e.sliding && rng.chance(0.35)) {
+        if (e.sliding && rng.chance(0.6)) {
           const w = this.rearWheels(e.car);
           const k = rng.chance(0.5) ? 0 : 2;
           const sp = Math.hypot(e.car.vx, e.car.vy) || 1;
-          this.emitSparks(w[k], w[k + 1], e.car.vx / sp, e.car.vy / sp, 2, 220 + sp * 0.3);
+          this.emitSparks(w[k], w[k + 1], e.car.vx / sp, e.car.vy / sp, 3, 260 + sp * 0.35);
         }
         if (rng.chance(0.3)) {
           const w = this.rearWheels(e.car);
@@ -228,7 +228,7 @@ export class ParticleSystem {
     for (const p of this.sparks) {
       const t = 1 - p.age / p.life;
       ctx.strokeStyle = `rgba(255,${Math.round(170 + 80 * t)},${Math.round(60 * t)},${t.toFixed(3)})`;
-      ctx.lineWidth = 2.6 * t + 0.8;
+      ctx.lineWidth = 3.4 * t + 1;
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
       ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035);

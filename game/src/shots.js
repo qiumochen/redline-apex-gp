@@ -9,14 +9,14 @@ import { createRace, raceResults, stepRace } from './race.js';
 import { createRng } from './random.js';
 
 const SHOTS = {
-  /** Lap 2 at Solara Coast: drifting through the last corner, pack close, finish gantry ahead. */
-  cover: { track: 'solara', car: 'kestrel', zoom: 0.8, lap: 2, corner: 'last', drift: true, at: 6 },
+  /** Lap 2 at Solara Coast: leading the pack out of the last-corner drift, FINISH gantry ahead. */
+  cover: { track: 'solara', car: 'kestrel', seed: 7, zoom: 0.68, lap: 2, corner: 'last', drift: true, driftAll: true, at: 55 },
   /** The launch at Aether Alpine Pass: lights just went green, six cars leave the snowy grid. */
   start: { track: 'aether', car: 'kestrel', zoom: 0.92, launch: 0.42 },
-  /** Kurogane Night Ring, lap 1, first corner: late-braking flick into the pack past the boards. */
-  drift: { track: 'kurogane', car: 'helios', zoom: 0.7, lap: 1, corner: 'first', drift: true, lateBrake: 1.25, flickAhead: 0.5, at: -12 },
-  /** Winning at Solara Coast with the drift-boost technique; the camera holds on the gantry. */
-  finish: { track: 'solara', car: 'kestrel', zoom: 0.8, finish: 0.45, drift: true },
+  /** Kurogane Night Ring, lap 1, first corner: flicked into a drift in the braking zone, past the 50 board. */
+  drift: { track: 'kurogane', car: 'helios', zoom: 0.66, lap: 1, corner: 'first', drift: true, lateBrake: 1.25, flickAhead: 0.9, flick: true, at: -30 },
+  /** Winning a photo finish at Solara Coast with the drift-boost technique; camera holds on the gantry. */
+  finish: { track: 'solara', car: 'kestrel', seed: 2, zoom: 0.8, finish: 0.45, drift: true },
 };
 
 function pickCorner(track, which) {
@@ -39,6 +39,8 @@ function runUntil(app, race, done, input, limit = 400) {
 export function stageShot(app, name, seed) {
   const spec = SHOTS[name];
   if (!spec) return false;
+  // A scene may pin its own race seed (the one whose real race shows the moment best).
+  seed = spec.seed ?? seed;
   app.frozen = true;
   app.trackId = spec.track;
   app.carId = spec.car;
@@ -55,7 +57,7 @@ export function stageShot(app, name, seed) {
     app.camera.placeAhead(player, 1);
   } else {
     race.autopilot = true;
-    attachAiDriver(player, rng, { catchUp: false, forcedDrift: spec.finish ? spec.drift : false });
+    attachAiDriver(player, rng, { catchUp: false, forcedDrift: spec.finish || spec.driftAll ? spec.drift : false });
     if (spec.finish) {
       runUntil(app, race, () => player.finished && race.time - race.playerFinishedAt >= spec.finish, null);
       app.camera.holdOnFinish(race.track, 0, true);
@@ -72,6 +74,7 @@ export function stageShot(app, name, seed) {
       player.ai.forcedDrift = spec.drift;
       player.ai.lateBrake = spec.lateBrake ?? 1;
       player.ai.flickAhead = spec.flickAhead ?? 0.25;
+      player.ai.flick = spec.flick ?? false;
       runUntil(app, race, () => aheadOf(target) === 0 || aheadOf(target) > n - 6, null, 8);
       app.camera.zoom = spec.zoom;
       app.camera.placeAhead(player, 1);

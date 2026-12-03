@@ -319,7 +319,11 @@ export class Hud {
     ctx.fillRect(18, H - 66, 6, 44);
     text(ctx, label, 38, H - 37, 18, '#ffffff', 'left', 800);
     if (opts.showHelp) {
-      text(ctx, '↑/W GAS   ↓/S BRAKE   ←→/AD STEER   SPACE DRIFT   R RESTART   M MUTE   MOUSE: HOLD L-CLICK GAS, R-CLICK BRAKE, AIM TO STEER', 38, H - 80, 13, 'rgba(255,255,255,0.8)', 'left', 700, false);
+      const help = '↑/W GAS   ↓/S BRAKE   ←→/AD STEER   SPACE DRIFT   R RESTART   M MUTE   MOUSE: HOLD L-CLICK GAS, R-CLICK BRAKE, AIM TO STEER';
+      ctx.font = `700 13px ${FONT}`;
+      const hw = ctx.measureText(help).width + 28;
+      panel(ctx, 18, H - 100, hw, 28, 14, 0.66);
+      text(ctx, help, 32, H - 81, 13, 'rgba(255,255,255,0.92)', 'left', 700, false);
     }
   }
 }

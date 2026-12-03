@@ -155,6 +155,7 @@ export class Renderer {
       if (car.isPlayer && !race.attract) this.drawPlayerMarker(ctx, car);
       ctx.restore();
     }
+    this.drawSlipstreams(ctx, race, time);
     particles.drawSmoke(ctx);
     particles.drawSparks(ctx);
 
@@ -330,6 +331,42 @@ export class Renderer {
       }
       flush();
     }
+  }
+
+  /** Air streaks from the tow car's tail to the nose of the car tucked in behind it. */
+  drawSlipstreams(ctx, race, time) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const car of race.cars) {
+      const lead = car.draftFrom;
+      if (!lead || car.draft < 0.12) continue;
+      const lc = Math.cos(lead.angle);
+      const ls = Math.sin(lead.angle);
+      const fc = Math.cos(car.angle);
+      const fs = Math.sin(car.angle);
+      const tailX = lead.x - lc * lead.spec.length * 0.55;
+      const tailY = lead.y - ls * lead.spec.length * 0.55;
+      const noseX = car.x + fc * car.spec.length * 0.55;
+      const noseY = car.y + fs * car.spec.length * 0.55;
+      const a = Math.min(0.75, 0.25 + car.draft * 0.6);
+      ctx.setLineDash([26, 18]);
+      ctx.lineDashOffset = -time * 900;
+      for (const lane of [-10, 0, 10]) {
+        const ox = -ls * lane;
+        const oy = lc * lane;
+        const g = ctx.createLinearGradient(tailX, tailY, noseX, noseY);
+        g.addColorStop(0, `rgba(255,255,255,${a})`);
+        g.addColorStop(1, 'rgba(255,255,255,0.05)');
+        ctx.strokeStyle = g;
+        ctx.lineWidth = lane === 0 ? 3 : 2;
+        ctx.beginPath();
+        ctx.moveTo(tailX + ox, tailY + oy);
+        ctx.quadraticCurveTo((tailX + noseX) / 2 + ox * 1.6, (tailY + noseY) / 2 + oy * 1.6, noseX + ox * 0.6, noseY + oy * 0.6);
+        ctx.stroke();
+      }
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
   }
 
   drawPlayerMarker(ctx, car) {
